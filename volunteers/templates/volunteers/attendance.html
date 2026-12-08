@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance | VolunteerConnect</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            padding: 35px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 16px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #172554;
+            color: white;
+        }
+
+        button {
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #15803d;
+        }
+
+        .present {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .pending {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            color: #64748b;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <a href="/dashboard/" class="back">← Back to Dashboard</a>
+
+        <h1>Attendance Management</h1>
+
+        <p class="subtitle">
+            View registered volunteers and mark their attendance.
+        </p>
+
+        {% for signup in signups %}
+            {% if forloop.first %}
+                <table>
+                    <tr>
+                        <th>Volunteer</th>
+                        <th>Event</th>
+                        <th>Shift</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+            {% endif %}
+
+            <tr>
+                <td>{{ signup.volunteer.user.username }}</td>
+                <td>{{ signup.shift.event.title }}</td>
+                <td>{{ signup.shift.title }}</td>
+
+                <td>
+                    {% if signup.attendance.present %}
+                        <span class="present">Present</span>
+                    {% else %}
+                        <span class="pending">Pending</span>
+                    {% endif %}
+                </td>
+
+                
+<td>
+    {% if can_mark_attendance %}
+        {% if signup.attendance.present %}
+            Already Marked
+        {% else %}
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden"
+                       name="signup_id"
+                       value="{{ signup.id }}">
+                <button type="submit">Mark Present</button>
+            </form>
+        {% endif %}
+    {% else %}
+        View Only
+    {% endif %}
+</td>
+
+            </tr>
+
+            {% if forloop.last %}
+                </table>
+            {% endif %}
+
+        {% empty %}
+            <div class="empty">
+                No volunteers have signed up for shifts yet.
+            </div>
+        {% endfor %}
+
+    </div>
+</body>
+</html>

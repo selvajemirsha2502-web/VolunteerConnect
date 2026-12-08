@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shift Signup | VolunteerConnect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            padding: 35px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .shift {
+            background: white;
+            padding: 22px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .shift h2 {
+            color: #1e40af;
+            margin-bottom: 12px;
+        }
+
+        .shift p {
+            color: #475569;
+            margin-bottom: 9px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            border-radius: 7px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <a href="/dashboard/" class="back">← Back to Dashboard</a>
+
+        <h1>Volunteer Shift Signup</h1>
+        <p class="subtitle">
+            Choose an available shift and register as a volunteer.
+        </p>
+
+        {% if message %}
+            <div class="message">{{ message }}</div>
+        {% endif %}
+
+        {% for shift in shifts %}
+            <div class="shift">
+                <h2>{{ shift.title }}</h2>
+
+                <p><strong>Event:</strong> {{ shift.event.title }}</p>
+                <p><strong>Location:</strong> {{ shift.event.location }}</p>
+                <p><strong>Start:</strong> {{ shift.start_time }}</p>
+                <p><strong>End:</strong> {{ shift.end_time }}</p>
+                <p>
+    <strong>Total Capacity:</strong> {{ shift.capacity }}
+</p>
+
+<p>
+    <strong>Registered Volunteers:</strong> {{ shift.signup_count }}
+</p>
+
+<p>
+    <strong>Available Seats:</strong> {{ shift.available_seats }}
+</p>
+
+                
+{% if shift.is_signed_up %}
+
+    <button type="button" disabled>
+        Already Signed Up
+    </button>
+
+{% elif shift.available_seats <= 0 %}
+
+    <button type="button" disabled>
+        Shift Full
+    </button>
+
+{% else %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="shift_id" value="{{ shift.id }}">
+        <button type="submit">Sign Up</button>
+    </form>
+
+{% endif %}
+
+            </div>
+
+        {% empty %}
+            <div class="empty">
+                No shifts are available right now.
+            </div>
+        {% endfor %}
+
+    </div>
+</body>
+</html>

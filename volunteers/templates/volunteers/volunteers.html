@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteers | VolunteerConnect</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #1e293b;
+        }
+
+        header {
+            background: #142b4a;
+            color: white;
+            padding: 22px 35px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        main {
+            padding: 35px;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .subtitle {
+            color: #64748b;
+        }
+
+        .card {
+            background: white;
+            padding: 24px;
+            margin-top: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #0000000d;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            color: #64748b;
+        }
+
+        .empty {
+            text-align: center;
+            color: #64748b;
+            padding: 30px;
+        }
+
+        a {
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>VolunteerConnect</header>
+
+    <main>
+
+        <div class="top">
+            <div>
+                <h1>Volunteers</h1>
+                <p class="subtitle">
+                    Manage and view registered volunteers.
+                </p>
+            </div>
+
+            <a href="/dashboard/">← Back to Dashboard</a>
+        </div>
+
+        <section class="card">
+
+            <h2>Volunteer Directory</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Phone</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for volunteer in volunteers %}
+
+                    <tr>
+                        <td>{{ volunteer.user.username }}</td>
+                        <td>{{ volunteer.user.email|default:"-" }}</td>
+                        <td>{{ volunteer.get_role_display }}</td>
+                        <td>{{ volunteer.phone|default:"-" }}</td>
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+                        <td colspan="4" class="empty">
+                            No volunteers registered yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

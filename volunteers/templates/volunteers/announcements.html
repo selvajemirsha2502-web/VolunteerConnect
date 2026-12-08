@@ -1,0 +1,106 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Announcements | VolunteerConnect</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            padding: 35px;
+            color: #1e293b;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #172554;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+
+        .announcement {
+            background: white;
+            padding: 25px;
+            margin-bottom: 18px;
+            border-radius: 12px;
+            border-left: 5px solid #2563eb;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .announcement h2 {
+            color: #1e40af;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .announcement p {
+            line-height: 1.6;
+            color: #475569;
+            margin-bottom: 12px;
+        }
+
+        .date {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-bottom: 25px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+
+        <a href="/dashboard/" class="back">← Back to Dashboard</a>
+
+        <h1>Announcements</h1>
+        <p class="subtitle">
+            Latest updates and important information for volunteers.
+        </p>
+
+        {% for announcement in announcements %}
+            <div class="announcement">
+                <h2>{{ announcement.title }}</h2>
+                <p>{{ announcement.message }}</p>
+                <div class="date">
+                    Published: {{ announcement.created_at }}
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty">
+                No announcements available yet.
+            </div>
+        {% endfor %}
+
+    </div>
+</body>
+</html>
