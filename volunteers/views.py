@@ -2,12 +2,13 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from .models import Volunteer, Event, Shift, Attendance, Announcement, Signup, ActivityLog
+from .models import Volunteer, Event, Shift, Attendance, Announcement, Signup, ActivityLog, Zone
 from django.http import HttpResponseForbidden
 from django.utils import timezone
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
+from datetime import datetime
 
 
 def login_view(request):
@@ -295,3 +296,59 @@ def announcements_list(request):
 def logout_view(request):
     logout(request)
     return redirect("login")
+
+
+@login_required
+def create_event(request):
+    error = None
+
+    if request.method == "POST":
+        title = request.POST.get("title", "").strip()
+        description = request.POST.get("description", "").strip()
+        location = request.POST.get("location", "").strip()
+        zone_name = request.POST.get("zone", "").strip()
+        start_date = request.POST.get("start_date", "")
+        end_date = request.POST.get("end_date", "")
+
+        if not all([title, description, location, zone_name,
+                    start_date, end_date]):
+            error = "Please fill all fields."
+
+        else:
+            try:
+                start = datetime.fromisoformat(start_date)
+                end = datetime.fromisoformat(end_date)
+
+                if timezone.is_naive(start):
+                    start = timezone.make_aware(start)
+
+                if timezone.is_naive(end):
+                    end = timezone.make_aware(end)
+
+                if end <= start:
+                    raise ValueError("End date must be after start date.")
+
+                zone, created = Zone.objects.get_or_create(
+                    name=zone_name
+                )
+
+                Event.objects.create(
+                    title=title,
+                    description=description,
+                    location=location,
+                    zone=zone,
+                    start_date=start,
+                    end_date=end
+                )
+
+                return redirect("/events/")
+
+            except ValueError as exc:
+                error = str(exc) or "Invalid date or time."
+
+    return render(
+        request,
+        "volunteers/create_event.html",
+        {"error": error}
+    )
+

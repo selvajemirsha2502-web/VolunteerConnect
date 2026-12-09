@@ -14,4 +14,5 @@ urlpatterns = [
     path('signup/', views.shift_signup, name='shift_signup'),
     path('logout/', views.logout_view, name='logout'),
     path('register/', views.register_view, name='register'),
+    path('events/create/', views.create_event, name='create_event'),
 ]
