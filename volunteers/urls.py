@@ -13,4 +13,5 @@ urlpatterns = [
     path('activity-history/', views.activity_history, name='activity_history'),
     path('signup/', views.shift_signup, name='shift_signup'),
     path('logout/', views.logout_view, name='logout'),
+    path('register/', views.register_view, name='register'),
 ]

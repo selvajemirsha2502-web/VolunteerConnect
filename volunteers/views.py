@@ -5,6 +5,9 @@ from django.contrib.auth.decorators import login_required
 from .models import Volunteer, Event, Shift, Attendance, Announcement, Signup, ActivityLog
 from django.http import HttpResponseForbidden
 from django.utils import timezone
+from django.contrib.auth.models import User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 
 
 def login_view(request):
@@ -31,6 +34,54 @@ def login_view(request):
         "volunteers/login.html",
         {"error": error}
     )
+
+
+def register_view(request):
+    error = None
+
+    if request.method == "POST":
+        username = request.POST.get("username", "").strip()
+        email = request.POST.get("email", "").strip()
+        password = request.POST.get("password", "")
+        confirm_password = request.POST.get("confirm_password", "")
+        phone = request.POST.get("phone", "").strip()
+
+        if not username or not password:
+            error = "Please fill all required fields."
+
+        elif password != confirm_password:
+            error = "Passwords do not match."
+
+        elif User.objects.filter(username=username).exists():
+            error = "Username already exists."
+
+        else:
+            try:
+                validate_password(password)
+
+                user = User.objects.create_user(
+                    username=username,
+                    email=email,
+                    password=password
+                )
+
+                Volunteer.objects.create(
+                    user=user,
+                    phone=phone
+                )
+
+                login(request, user)
+                return redirect("dashboard")
+
+            except ValidationError as exc:
+                error = " ".join(exc.messages)
+
+    return render(
+        request,
+        "volunteers/register.html",
+        {"error": error}
+    )
+
 
 
 
