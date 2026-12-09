@@ -352,3 +352,55 @@ def create_event(request):
         {"error": error}
     )
 
+@login_required
+def create_shift(request):
+    error = None
+    events = Event.objects.all()
+
+    if request.method == "POST":
+        event_id = request.POST.get("event")
+        title = request.POST.get("title", "").strip()
+        start_time = request.POST.get("start_time", "")
+        end_time = request.POST.get("end_time", "")
+        capacity = request.POST.get("capacity", "1")
+
+        try:
+            event = Event.objects.get(id=event_id)
+            start = datetime.fromisoformat(start_time)
+            end = datetime.fromisoformat(end_time)
+            capacity = int(capacity)
+
+            if end <= start:
+                raise ValueError("End time must be after start time.")
+
+            if capacity < 1:
+                raise ValueError("Capacity must be at least 1.")
+
+            if not title:
+                raise ValueError("Please enter a shift name.")
+
+            if timezone.is_naive(start):
+                start = timezone.make_aware(start)
+
+            if timezone.is_naive(end):
+                end = timezone.make_aware(end)
+
+            Shift.objects.create(
+                event=event,
+                title=title,
+                start_time=start,
+                end_time=end,
+                capacity=capacity
+            )
+
+            return redirect("/shifts/")
+
+        except (ValueError, Event.DoesNotExist):
+            error = "Please enter valid shift details."
+
+    return render(
+        request,
+        "volunteers/create_shift.html",
+        {"events": events, "error": error}
+    )
+

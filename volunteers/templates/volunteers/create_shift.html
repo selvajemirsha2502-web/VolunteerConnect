@@ -1,0 +1,105 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Shift - VolunteerConnect</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0001;
+        }
+
+        h2 {
+            color: #1e3a8a;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin-top: 7px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 22px;
+            background: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h2>Create New Shift</h2>
+
+    {% if error %}
+        <p class="error">{{ error }}</p>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Select Event</label>
+        <select name="event" required>
+            <option value="">Choose Event</option>
+            {% for event in events %}
+                <option value="{{ event.id }}">
+                    {{ event.title }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Shift Name</label>
+        <input type="text" name="title" required>
+
+        <label>Start Date and Time</label>
+        <input type="datetime-local" name="start_time" required>
+
+        <label>End Date and Time</label>
+        <input type="datetime-local" name="end_time" required>
+
+        <label>Capacity</label>
+        <input type="number" name="capacity" min="1" value="10" required>
+
+        <button type="submit">Create Shift</button>
+    </form>
+
+    <p style="text-align:center; margin-top:20px;">
+        <a href="/shifts/">Back to Shift Schedule</a>
+    </p>
+
+</div>
+</body>
+</html>
+
